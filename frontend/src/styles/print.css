@@ -1,0 +1,66 @@
+/* 印刷用スタイル */
+@media print {
+  /* ページ設定 */
+  @page {
+    size: A4 landscape;
+    margin: 1cm;
+  }
+
+  /* 不要な要素を非表示 */
+  .MuiAppBar-root,
+  .MuiDrawer-root,
+  .MuiButton-root,
+  .MuiIconButton-root,
+  .MuiFab-root,
+  .no-print {
+    display: none !important;
+  }
+
+  /* グラフエリアを最適化 */
+  .graph-container {
+    width: 100% !important;
+    height: 80vh !important;
+    page-break-inside: avoid;
+  }
+
+  /* SVGグラフの印刷最適化 */
+  svg {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 80vh !important;
+  }
+
+  /* テキストの印刷最適化 */
+  body {
+    font-size: 12pt !important;
+    line-height: 1.4 !important;
+    color: black !important;
+    background: white !important;
+  }
+
+  /* ページタイトル */
+  .print-title {
+    font-size: 18pt !important;
+    font-weight: bold !important;
+    margin-bottom: 1cm !important;
+    text-align: center !important;
+  }
+
+  /* 凡例の印刷最適化 */
+  .graph-legend {
+    position: static !important;
+    width: 100% !important;
+    margin-bottom: 0.5cm !important;
+    page-break-inside: avoid;
+  }
+
+  /* ツールチップを非表示 */
+  .graph-tooltip {
+    display: none !important;
+  }
+
+  /* コントロールパネルを非表示 */
+  .graph-controls {
+    display: none !important;
+  }
+}

@@ -1,0 +1,224 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 北九州市行政区
+model AdministrativeDistrict {
+  id            String   @id @default(uuid())
+  districtCode  String   @unique @map("district_code")
+  districtName  String   @map("district_name")
+  districtNameKana String? @map("district_name_kana")
+  postalCode    String?  @map("postal_code")
+  address       String?
+  phone         String?
+  fax           String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  serviceFacilities ServiceFacility[]
+  users            User[]
+
+  @@map("administrative_districts")
+}
+
+// サービス種別
+model ServiceType {
+  id              String   @id @default(uuid())
+  serviceCode     String   @unique @map("service_code")
+  serviceName     String   @map("service_name")
+  serviceCategory String   @map("service_category")
+  description     String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  // Relations
+  serviceFacilities ServiceFacility[]
+
+  @@map("service_types")
+}
+
+// サービス事業所
+model ServiceFacility {
+  id           String   @id @default(uuid())
+  facilityCode String   @unique @map("facility_code")
+  facilityName String   @map("facility_name")
+  serviceTypeId String  @map("service_type_id")
+  districtId   String   @map("district_id")
+  address      String?
+  phone        String?
+  capacity     Int?
+  currentUsers Int      @default(0) @map("current_users")
+  managerName  String?  @map("manager_name")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  serviceType ServiceType @relation(fields: [serviceTypeId], references: [id])
+  district    AdministrativeDistrict @relation(fields: [districtId], references: [id])
+
+  @@map("service_facilities")
+}
+
+// システムユーザー
+model User {
+  id         String   @id @default(uuid())
+  username   String   @unique
+  email      String   @unique
+  password   String
+  firstName  String   @map("first_name")
+  lastName   String   @map("last_name")
+  role       UserRole @default(VIEWER)
+  districtId String?  @map("district_id")
+  isActive   Boolean  @default(true) @map("is_active")
+  lastLogin  DateTime? @map("last_login")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  district AdministrativeDistrict? @relation(fields: [districtId], references: [id])
+  supportRecords SupportRecord[]
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+// 対象者基本情報
+model Client {
+  id                String   @id @default(uuid())
+  clientCode        String   @unique @map("client_code")
+  firstName         String   @map("first_name")
+  lastName          String   @map("last_name")
+  firstNameKana     String?  @map("first_name_kana")
+  lastNameKana      String?  @map("last_name_kana")
+  birthDate         DateTime @map("birth_date")
+  gender            Gender
+  address           String?
+  phone             String?
+  emergencyContact  String?  @map("emergency_contact")
+  guardianName      String?  @map("guardian_name")
+  guardianRelation  String?  @map("guardian_relation")
+  guardianPhone     String?  @map("guardian_phone")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  disabilityInfo DisabilityInfo?
+  supportRecords SupportRecord[]
+
+  @@map("clients")
+}
+
+// 障害情報
+model DisabilityInfo {
+  id                    String   @id @default(uuid())
+  clientId              String   @unique @map("client_id")
+  handbookType          HandbookType @map("handbook_type")
+  handbookGrade         String   @map("handbook_grade")
+  handbookNumber        String?  @map("handbook_number")
+  handbookIssueDate     DateTime @map("handbook_issue_date")
+  handbookExpiryDate    DateTime? @map("handbook_expiry_date")
+  supportLevel          Int?     @map("support_level")
+  supportLevelIssueDate DateTime? @map("support_level_issue_date")
+  supportLevelExpiryDate DateTime? @map("support_level_expiry_date")
+  issuingAuthority      String?  @map("issuing_authority")
+  medicalCondition      String?  @map("medical_condition")
+  specialNeeds          String?  @map("special_needs")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("disability_info")
+}
+
+// 支援記録
+model SupportRecord {
+  id          String      @id @default(uuid())
+  clientId    String      @map("client_id")
+  userId      String      @map("user_id")
+  recordDate  DateTime    @map("record_date")
+  recordType  RecordType  @map("record_type")
+  title       String
+  content     String
+  tags        String[]
+  isImportant Boolean     @default(false) @map("is_important")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  // Relations
+  client      Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user        User @relation(fields: [userId], references: [id])
+  attachments Attachment[]
+
+  @@map("support_records")
+}
+
+// 添付ファイル
+model Attachment {
+  id              String   @id @default(uuid())
+  supportRecordId String   @map("support_record_id")
+  fileName        String   @map("file_name")
+  originalName    String   @map("original_name")
+  mimeType        String   @map("mime_type")
+  fileSize        Int      @map("file_size")
+  filePath        String   @map("file_path")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  // Relations
+  supportRecord SupportRecord @relation(fields: [supportRecordId], references: [id], onDelete: Cascade)
+
+  @@map("attachments")
+}
+
+// 監査ログ
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?  @map("user_id")
+  action    String
+  resource  String
+  resourceId String? @map("resource_id")
+  details   Json?
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  SUPPORTER
+  VIEWER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum HandbookType {
+  INTELLECTUAL
+  MENTAL
+  PHYSICAL
+}
+
+enum RecordType {
+  POSITIVE
+  ISSUE
+  RESPONSE
+  GENERAL
+}

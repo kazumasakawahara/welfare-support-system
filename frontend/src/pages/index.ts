@@ -1,0 +1,9 @@
+// Export all pages from this index file
+export { default as LoginPage } from './Auth/LoginPage';
+export { default as DashboardPage } from './Dashboard/DashboardPage';
+export { default as ClientsPage } from './Clients/ClientsPage';
+export { default as ClientDetailPage } from './Clients/ClientDetailPage';
+export { default as ClientFormPage } from './Clients/ClientFormPage';
+export { default as RecordsPage } from './Records/RecordsPage';
+export { default as GraphPage } from './Graph/GraphPage';
+export { default as ReportsPage } from './Reports/ReportsPage';
